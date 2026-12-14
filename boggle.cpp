@@ -92,8 +92,31 @@ std::set<std::string> boggle(const std::set<std::string>& dict, const std::set<s
 }
 
 bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>& prefix, const std::vector<std::vector<char> >& board, 
-								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
+                  std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
 {
-//add your solution here!
+    // Base case: out of board bounds
+    if (r >= board.size() || c >= board.size()) {
+        return false;
+    }
 
+    // Add current letter
+    word += board[r][c];
+
+    // Prune / backtrack if current string is neither a valid prefix nor a complete word
+    if (prefix.find(word) == prefix.end() && dict.find(word) == dict.end()) {
+        return false;
+    }
+
+    // Explore further in direction (dr, dc) to see if a longer word exists
+    if (boggleHelper(dict, prefix, board, word, result, r + dr, c + dc, dr, dc)) {
+        return true;
+    }
+
+    // No longer word found downstream; if current word is in dict, insert it
+    if (dict.find(word) != dict.end()) {
+        result.insert(word);
+        return true;
+    }
+
+    return false;
 }
